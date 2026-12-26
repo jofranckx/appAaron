@@ -15,9 +15,13 @@ export interface IngredientInfo {
   dierlijk?: 'vlees' | 'vis' | 'dierlijk';
 }
 
+export const CATEGORIEEN = ['Groenten','Fruit','Vlees','Vis','Zuivel','Eieren','Brood','Pasta en rijst','Conserven','Sauzen','Kruiden','Overige'] as const;
+export type Categorie = (typeof CATEGORIEEN)[number];
+
 export interface VoorraadItem {
   id: string;
   naam: string;
+  categorie?: Categorie;
   hoeveelheid: number;
   eenheid: Eenheid;
   locatie: Locatie;

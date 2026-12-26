@@ -1,0 +1,25 @@
+import { LuClock, LuUsers } from 'react-icons/lu';
+import { zoekIngredient } from '../../domain/ingredienten';
+import type { Resultaat } from '../../domain/matching';
+
+const naam = (id: string) => zoekIngredient(id)?.naam ?? id;
+
+export default function ReceptKaart({ r }: { r: Resultaat }) {
+  return (
+    <article className="kaart">
+      <div className="flex items-start justify-between gap-3">
+        <h3 className="font-black">{r.recept.naam}</h3>
+        <span className="shrink-0 rounded-full bg-licht px-2 py-1 text-sm font-black text-donker">{r.score}%</span>
+      </div>
+      <p className="mt-1 text-sm text-black/60">{r.recept.beschrijving}</p>
+      <p className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
+        <span className="flex items-center gap-1"><LuClock aria-hidden />{r.recept.minuten} min</span>
+        <span className="flex items-center gap-1"><LuUsers aria-hidden />{r.recept.personen} pers.</span>
+        <span>{r.recept.moeilijkheid}</span>
+      </p>
+      <p className="mt-2 text-sm">{r.recept.ingredienten.length - r.ontbrekend.length} van {r.recept.ingredienten.length} ingrediënten in huis</p>
+      {r.ontbrekend.length > 0 && <p className="text-sm font-bold text-amber-700">Ontbreekt: {r.ontbrekend.map(o => naam(o.id)).join(', ')}</p>}
+      {r.nakijken.length > 0 && <p className="text-sm text-amber-700">Kijk na of je genoeg hebt: {r.nakijken.map(naam).join(', ')}</p>}
+    </article>
+  );
+}
