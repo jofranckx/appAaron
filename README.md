@@ -22,4 +22,5 @@
 
 ## Status
 Klaar: basis, huisstijl, navigatie, startpagina, eerste koelkastscherm.
-Nog niet: allergie-instellingen, receptdetails, boodschappenlijst, favorieten, foodfoto's, offline werking.
+Ook klaar: 16 recepten, filters en favorieten.
+Nog niet: allergie-instellingen, receptdetails, boodschappenlijst, foodfoto's, offline werking.

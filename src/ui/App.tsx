@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { LuHeart, LuHouse, LuRefrigerator, LuShoppingBasket, LuUtensils } from 'react-icons/lu';
 import type { VoorraadItem } from '../domain/types';
 import { vandaag } from '../logic/datum';
-import { bewaarVoorraad, laadVoorraad } from '../storage/opslag';
+import { bewaarFavorieten, bewaarVoorraad, laadFavorieten, laadVoorraad } from '../storage/opslag';
 import Home from './pages/Home';
 import Koelkast from './pages/Koelkast';
 import Recepten from './pages/Recepten';
@@ -22,6 +22,7 @@ export default function App() {
   const [pad, setPad] = useState(huidigPad);
   const [items, setItems] = useState<VoorraadItem[]>(() => laadVoorraad());
   const [opslagFout, setOpslagFout] = useState(false);
+  const [favorieten, setFavorieten] = useState<string[]>(() => laadFavorieten());
   const nu = vandaag();
 
   useEffect(() => {
@@ -31,6 +32,11 @@ export default function App() {
   }, []);
 
   const wijzig = (nieuw: VoorraadItem[]) => { setItems(nieuw); setOpslagFout(!bewaarVoorraad(nieuw)); };
+
+  const wisselFavoriet = (id: string) => {
+    const nieuw = favorieten.includes(id) ? favorieten.filter(x => x !== id) : [...favorieten, id];
+    setFavorieten(nieuw); setOpslagFout(!bewaarFavorieten(nieuw));
+  };
 
   const nav = (mobiel: boolean) => PAGINAS.map(({ pad: p, label, kort, Icoon }) => (
     <a key={p} href={`#/${p}`} aria-current={pad === p ? 'page' : undefined}
@@ -58,9 +64,9 @@ export default function App() {
         {opslagFout && <p role="alert" className="mb-4 rounded-2xl bg-red-100 p-4 text-red-900">Bewaren lukt niet in deze browser. Je wijzigingen gaan verloren bij het sluiten.</p>}
         {pad === 'home' && <Home items={items} nu={nu} />}
         {pad === 'koelkast' && <Koelkast items={items} nu={nu} onWijzig={wijzig} />}
-        {pad === 'recepten' && <Recepten items={items} nu={nu} />}
+        {pad === 'recepten' && <Recepten key="recepten" items={items} nu={nu} favorieten={favorieten} onFavoriet={wisselFavoriet} />}
         {pad === 'boodschappen' && <Binnenkort titel="Boodschappenlijst" />}
-        {pad === 'favorieten' && <Binnenkort titel="Favorieten" />}
+        {pad === 'favorieten' && <Recepten key="favorieten" items={items} nu={nu} favorieten={favorieten} onFavoriet={wisselFavoriet} alleenFavorieten />}
       </main>
 
       <nav aria-label="Hoofdmenu" className="fixed inset-x-0 bottom-0 flex bg-white pb-[env(safe-area-inset-bottom)] shadow-[0_-2px_12px_rgba(0,0,0,0.08)] lg:hidden">{nav(true)}</nav>

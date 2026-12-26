@@ -25,3 +25,17 @@ export function bewaarVoorraad(items: VoorraadItem[], store?: Store): boolean {
   try { (store ?? localStorage).setItem(SLEUTEL, JSON.stringify(items)); return true; }
   catch { return false; }
 }
+
+const FAVORIETEN = 'frigochef.favorieten.v1';
+
+export function laadFavorieten(store?: Store): string[] {
+  try {
+    const data = JSON.parse((store ?? localStorage).getItem(FAVORIETEN) ?? '[]');
+    return Array.isArray(data) ? data.filter(x => typeof x === 'string') : [];
+  } catch { return []; }
+}
+
+export function bewaarFavorieten(ids: string[], store?: Store): boolean {
+  try { (store ?? localStorage).setItem(FAVORIETEN, JSON.stringify(ids)); return true; }
+  catch { return false; }
+}

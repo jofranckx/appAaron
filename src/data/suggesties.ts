@@ -9,5 +9,5 @@ export const SUGGESTIES: Suggestie[] = [
   s('kippenfilet','Vlees','g'), s('gehakt','Vlees','g'), s('ham','Vlees','g'), s('zalmfilet','Vis','g','diepvries'),
   s('brood','Brood','stuk','voorraadkast'), s('pasta','Pasta en rijst','g','voorraadkast'), s('rijst','Pasta en rijst','g','voorraadkast'),
   s('tomaten in blik','Conserven','g','voorraadkast'), s('olijfolie','Sauzen','ml','voorraadkast'), s('mayonaise','Sauzen','g'),
-  s('peper','Kruiden','g','voorraadkast'), s('bouillonblokje','Overige','stuk','voorraadkast'), s('diepvrieserwten','Groenten','g','diepvries'),
+  s('peper','Kruiden','g','voorraadkast'), s('currypoeder','Kruiden','g','voorraadkast'), s('bouillonblokje','Overige','stuk','voorraadkast'), s('diepvrieserwten','Groenten','g','diepvries'),
 ];

@@ -50,6 +50,7 @@ export function watKanIkKoken(recepten: Recept[], voorraad: VoorraadItem[], prof
     .filter(r => r.controle.status !== 'rood' && pastBijDieet(r.recept, profiel));
   const opScore = (a: Resultaat, b: Resultaat) => b.score - a.score || b.restjesPunten - a.restjesPunten;
   return {
+    alle: [...veilig].sort(opScore),
     allesInHuis: veilig.filter(r => r.ontbrekend.length === 0).sort(opScore),
     bijna: veilig.filter(r => r.ontbrekend.length >= 1 && r.ontbrekend.length <= 2 && r.restjesPunten > 0).sort(opScore),
     restjes: veilig.filter(r => r.restjesPunten > 0).sort((a, b) => b.restjesPunten - a.restjesPunten || b.score - a.score),
