@@ -1,3 +1,4 @@
+import Gegevens from '../components/Gegevens';
 import { ALLERGEEN_NAMEN } from '../../domain/allergenen';
 import { ALLERGENEN, type Dieet, type Intolerantie, type Profiel as ProfielType } from '../../domain/types';
 
@@ -28,6 +29,7 @@ export default function Profiel({ profiel, onWijzig }: { profiel: ProfielType; o
       <Groep titel="Voedingsvoorkeuren" uitleg="Koolhydraatarm is een ruwe keuze: geen brood, pasta, rijst, aardappel of banaan." opties={DIETEN} gekozen={profiel.dieet} onKies={dieet => onWijzig({ ...profiel, dieet })} />
       <p className="text-sm text-black/60">Je keuzes worden meteen bewaard, alleen op dit toestel.</p>
       <a href="#/recepten" className="knop knop-primair">Naar de recepten</a>
+      <Gegevens />
     </div>
   );
 }

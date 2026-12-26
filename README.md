@@ -25,4 +25,5 @@ Klaar: basis, huisstijl, navigatie, startpagina, eerste koelkastscherm.
 Ook klaar: 16 recepten, filters en favorieten.
 Ook klaar: allergieën, intoleranties en voorkeuren (gegevens per ingrediënt nog te laten nakijken).
 Ook klaar: receptdetails, personen aanpassen, boodschappenlijst, 'bereid' markeren.
+Ook klaar: offline werking (alleen op een website, niet in het voorbeeldbestand) en een reservekopie.
 Nog niet: foodfoto's, offline werking.
