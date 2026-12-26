@@ -1,14 +1,15 @@
 import { LuRefrigerator, LuTriangleAlert, LuUtensils } from 'react-icons/lu';
 import { RECEPTEN } from '../../data/recepten';
+import { teVermijden } from '../../domain/allergenen';
 import { watKanIkKoken } from '../../domain/matching';
-import type { VoorraadItem } from '../../domain/types';
+import type { Profiel, VoorraadItem } from '../../domain/types';
 import { opVervaldatum, versheid, vervalTekst } from '../../logic/datum';
 import ReceptKaart from '../components/ReceptKaart';
 import { LOGO } from '../App';
 
-export default function Home({ items, nu }: { items: VoorraadItem[]; nu: string }) {
+export default function Home({ items, nu, profiel }: { items: VoorraadItem[]; nu: string; profiel: Profiel }) {
   const dringend = items.filter(i => ['binnenkort', 'vervallen'].includes(versheid(i, nu))).sort(opVervaldatum);
-  const tips = watKanIkKoken(RECEPTEN, items, { allergenen: [], dieet: [] }, nu).restjes.slice(0, 2);
+  const tips = watKanIkKoken(RECEPTEN, items, profiel, nu).restjes.slice(0, 2);
   const tel = (l: VoorraadItem['locatie']) => items.filter(i => i.locatie === l).length;
   return (
     <div className="space-y-5">
@@ -44,7 +45,7 @@ export default function Home({ items, nu }: { items: VoorraadItem[]; nu: string 
       </section>
 
       {tips.length > 0 && <section><h2 className="mb-3 text-lg font-black">Aanbevolen voor jou</h2>
-        <div className="grid gap-3 sm:grid-cols-2">{tips.map(t => <ReceptKaart key={t.recept.id} r={t} />)}</div></section>}
+        <div className="grid gap-3 sm:grid-cols-2">{tips.map(t => <ReceptKaart key={t.recept.id} r={t} toonControle={teVermijden(profiel).length > 0} />)}</div></section>}
     </div>
   );
 }

@@ -1,5 +1,5 @@
 /** Enige plek die met opslag praat, zodat later een online database kan worden ingeplugd. */
-import type { VoorraadItem } from '../domain/types';
+import { ALLERGENEN, type Profiel, type VoorraadItem } from '../domain/types';
 
 const SLEUTEL = 'frigochef.voorraad.v1';
 type Store = Pick<Storage, 'getItem' | 'setItem'>;
@@ -37,5 +37,27 @@ export function laadFavorieten(store?: Store): string[] {
 
 export function bewaarFavorieten(ids: string[], store?: Store): boolean {
   try { (store ?? localStorage).setItem(FAVORIETEN, JSON.stringify(ids)); return true; }
+  catch { return false; }
+}
+
+const PROFIEL = 'frigochef.profiel.v1';
+const DIETEN = ['vegetarisch', 'veganistisch', 'pescotarisch', 'koolhydraatarm'];
+const INTOLERANTIES = ['lactose', 'gluten'];
+const lijstUit = (x: unknown, toegelaten: readonly string[]) => Array.isArray(x) && x.every(v => toegelaten.includes(v));
+
+/** fout = er stond iets dat niet leesbaar is. Dan mag de app niet doen alsof er geen allergieën zijn. */
+export function laadProfiel(store?: Store): { profiel: Profiel; fout: boolean } {
+  const leeg: Profiel = { allergenen: [], dieet: [], intoleranties: [] };
+  try {
+    const tekst = (store ?? localStorage).getItem(PROFIEL);
+    if (!tekst) return { profiel: leeg, fout: false };
+    const p = JSON.parse(tekst);
+    if (lijstUit(p.allergenen, ALLERGENEN) && lijstUit(p.dieet, DIETEN) && lijstUit(p.intoleranties, INTOLERANTIES)) return { profiel: p, fout: false };
+  } catch { /* onleesbaar */ }
+  return { profiel: leeg, fout: true };
+}
+
+export function bewaarProfiel(profiel: Profiel, store?: Store): boolean {
+  try { (store ?? localStorage).setItem(PROFIEL, JSON.stringify(profiel)); return true; }
   catch { return false; }
 }

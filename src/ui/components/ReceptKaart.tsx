@@ -4,7 +4,7 @@ import type { Resultaat } from '../../domain/matching';
 
 const naam = (id: string) => zoekIngredient(id)?.naam ?? id;
 
-export default function ReceptKaart({ r, favoriet, onFavoriet }: { r: Resultaat; favoriet?: boolean; onFavoriet?: (id: string) => void }) {
+export default function ReceptKaart({ r, favoriet, onFavoriet, toonControle }: { r: Resultaat; toonControle?: boolean; favoriet?: boolean; onFavoriet?: (id: string) => void }) {
   return (
     <article className="kaart">
       <div className="flex items-start justify-between gap-3">
@@ -23,6 +23,10 @@ export default function ReceptKaart({ r, favoriet, onFavoriet }: { r: Resultaat;
       <p className="mt-2 text-sm">{r.recept.ingredienten.length - r.ontbrekend.length} van {r.recept.ingredienten.length} ingrediënten in huis</p>
       {r.ontbrekend.length > 0 && <p className="text-sm font-bold text-amber-700">Ontbreekt: {r.ontbrekend.map(o => naam(o.id)).join(', ')}</p>}
       {r.nakijken.length > 0 && <p className="text-sm text-amber-700">Kijk na of je genoeg hebt: {r.nakijken.map(naam).join(', ')}</p>}
+      {toonControle && (r.controle.status === 'groen'
+        ? <p className="mt-3 rounded-2xl bg-licht p-3 text-sm text-donker"><strong>Groen:</strong> geen van je allergenen gevonden in de bekende gegevens. Geen garantie.</p>
+        : <div className="mt-3 rounded-2xl bg-orange-100 p-3 text-sm text-orange-950"><strong>Oranje: extra controle nodig</strong>
+            <ul className="list-disc pl-5">{[...new Set(r.controle.redenen)].map(x => <li key={x}>{x}</li>)}</ul></div>)}
     </article>
   );
 }

@@ -1,6 +1,7 @@
 export const ALLERGENEN = ['gluten','schaaldieren','eieren','vis','pinda','soja','melk','noten','selderij','mosterd','sesam','sulfiet','lupine','weekdieren'] as const;
 export type Allergeen = (typeof ALLERGENEN)[number];
-export type Dieet = 'vegetarisch' | 'veganistisch' | 'pescotarisch';
+export type Dieet = 'vegetarisch' | 'veganistisch' | 'pescotarisch' | 'koolhydraatarm';
+export type Intolerantie = 'lactose' | 'gluten';
 export type Eenheid = 'g' | 'kg' | 'ml' | 'l' | 'stuk' | 'el' | 'tl';
 export type Locatie = 'koelkast' | 'diepvries' | 'voorraadkast';
 
@@ -13,6 +14,7 @@ export interface IngredientInfo {
   /** Samenstelling verschilt per merk: altijd het etiket controleren. */
   etiketNodig?: boolean;
   dierlijk?: 'vlees' | 'vis' | 'dierlijk';
+  koolhydraatrijk?: boolean;
 }
 
 export const CATEGORIEEN = ['Groenten','Fruit','Vlees','Vis','Zuivel','Eieren','Brood','Pasta en rijst','Conserven','Sauzen','Kruiden','Overige'] as const;
@@ -51,4 +53,5 @@ export interface Recept {
 export interface Profiel {
   allergenen: Allergeen[];
   dieet: Dieet[];
+  intoleranties?: Intolerantie[];
 }

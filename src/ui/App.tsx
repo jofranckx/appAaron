@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
-import { LuHeart, LuHouse, LuRefrigerator, LuShoppingBasket, LuUtensils } from 'react-icons/lu';
+import { LuHeart, LuHouse, LuRefrigerator, LuShieldCheck, LuShoppingBasket, LuUtensils } from 'react-icons/lu';
 import type { VoorraadItem } from '../domain/types';
 import { vandaag } from '../logic/datum';
-import { bewaarFavorieten, bewaarVoorraad, laadFavorieten, laadVoorraad } from '../storage/opslag';
+import { bewaarFavorieten, bewaarProfiel, bewaarVoorraad, laadFavorieten, laadProfiel, laadVoorraad } from '../storage/opslag';
 import Home from './pages/Home';
 import Koelkast from './pages/Koelkast';
 import Recepten from './pages/Recepten';
+import Profiel from './pages/Profiel';
 import Binnenkort from './pages/Binnenkort';
 
 export const LOGO = '/images/logo.png';
@@ -16,13 +17,15 @@ const PAGINAS = [
   { pad: 'boodschappen', label: 'Boodschappenlijst', kort: 'Lijstje', Icoon: LuShoppingBasket },
   { pad: 'favorieten', label: 'Favorieten', kort: 'Favorieten', Icoon: LuHeart },
 ];
-const huidigPad = () => PAGINAS.find(p => `#/${p.pad}` === location.hash)?.pad ?? 'home';
+const huidigPad = () => (location.hash === '#/profiel' ? 'profiel' : PAGINAS.find(p => `#/${p.pad}` === location.hash)?.pad ?? 'home');
 
 export default function App() {
   const [pad, setPad] = useState(huidigPad);
   const [items, setItems] = useState<VoorraadItem[]>(() => laadVoorraad());
   const [opslagFout, setOpslagFout] = useState(false);
   const [favorieten, setFavorieten] = useState<string[]>(() => laadFavorieten());
+  const [opgeslagen, setOpgeslagen] = useState(() => laadProfiel());
+  const profiel = opgeslagen.profiel;
   const nu = vandaag();
 
   useEffect(() => {
@@ -37,6 +40,10 @@ export default function App() {
     const nieuw = favorieten.includes(id) ? favorieten.filter(x => x !== id) : [...favorieten, id];
     setFavorieten(nieuw); setOpslagFout(!bewaarFavorieten(nieuw));
   };
+
+  const wijzigProfiel = (p: typeof profiel) => { setOpgeslagen({ profiel: p, fout: false }); setOpslagFout(!bewaarProfiel(p)); };
+  // Onleesbare instellingen: geen recepten tonen tot ze opnieuw zijn ingesteld.
+  const geblokkeerd = opgeslagen.fout && pad !== 'profiel' && pad !== 'koelkast';
 
   const nav = (mobiel: boolean) => PAGINAS.map(({ pad: p, label, kort, Icoon }) => (
     <a key={p} href={`#/${p}`} aria-current={pad === p ? 'page' : undefined}
@@ -53,20 +60,25 @@ export default function App() {
           <span className="text-xl font-black text-donker">FrigoChef</span>
         </a>
         <nav aria-label="Hoofdmenu" className="flex flex-col gap-1">{nav(false)}</nav>
+        <a href="#/profiel" aria-current={pad === 'profiel' ? 'page' : undefined} className={`mt-auto flex items-center gap-3 rounded-2xl px-4 py-3 font-bold ${pad === 'profiel' ? 'bg-licht text-donker' : 'text-black/55'}`}><LuShieldCheck className="size-5" aria-hidden />Allergieën</a>
       </aside>
 
       <header className="flex items-center gap-2 px-4 pt-4 lg:hidden">
         <img src={LOGO} alt="" className="size-11" />
         <span className="text-lg font-black text-donker">FrigoChef</span>
+        <a href="#/profiel" className="ml-auto flex min-h-11 items-center gap-2 rounded-full bg-white px-4 text-sm font-bold text-donker shadow-sm"><LuShieldCheck className="size-5" aria-hidden />Allergieën</a>
       </header>
 
       <main className="mx-auto max-w-4xl px-4 pt-5 pb-28 lg:px-8 lg:pt-10">
         {opslagFout && <p role="alert" className="mb-4 rounded-2xl bg-red-100 p-4 text-red-900">Bewaren lukt niet in deze browser. Je wijzigingen gaan verloren bij het sluiten.</p>}
-        {pad === 'home' && <Home items={items} nu={nu} />}
+        {geblokkeerd ? <div role="alert" className="kaart space-y-3"><p>Je allergie-instellingen konden niet worden gelezen. Stel ze opnieuw in voor je recepten bekijkt.</p><a href="#/profiel" className="knop knop-primair">Opnieuw instellen</a></div> : <>
+        {pad === 'home' && <Home items={items} nu={nu} profiel={profiel} />}
         {pad === 'koelkast' && <Koelkast items={items} nu={nu} onWijzig={wijzig} />}
-        {pad === 'recepten' && <Recepten key="recepten" items={items} nu={nu} favorieten={favorieten} onFavoriet={wisselFavoriet} />}
+        {pad === 'recepten' && <Recepten profiel={profiel} key="recepten" items={items} nu={nu} favorieten={favorieten} onFavoriet={wisselFavoriet} />}
         {pad === 'boodschappen' && <Binnenkort titel="Boodschappenlijst" />}
-        {pad === 'favorieten' && <Recepten key="favorieten" items={items} nu={nu} favorieten={favorieten} onFavoriet={wisselFavoriet} alleenFavorieten />}
+        {pad === 'favorieten' && <Recepten profiel={profiel} key="favorieten" items={items} nu={nu} favorieten={favorieten} onFavoriet={wisselFavoriet} alleenFavorieten />}
+        {pad === 'profiel' && <Profiel profiel={profiel} onWijzig={wijzigProfiel} />}
+        </>}
       </main>
 
       <nav aria-label="Hoofdmenu" className="fixed inset-x-0 bottom-0 flex bg-white pb-[env(safe-area-inset-bottom)] shadow-[0_-2px_12px_rgba(0,0,0,0.08)] lg:hidden">{nav(true)}</nav>
