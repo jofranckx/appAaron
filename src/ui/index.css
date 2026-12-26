@@ -14,7 +14,7 @@
   :focus-visible { outline: 3px solid var(--color-oranje); outline-offset: 2px; }
 }
 @layer components {
-  .kaart { @apply rounded-3xl bg-white p-5 shadow-sm ring-1 ring-black/5; }
+  .kaart { @apply min-w-0 rounded-3xl bg-white p-5 shadow-sm ring-1 ring-black/5 wrap-anywhere; }
   .knop { @apply inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-2xl px-5 font-bold transition active:scale-95; }
   .knop-primair { @apply bg-donker text-white hover:brightness-110; }
   .knop-rustig { @apply bg-licht text-donker hover:brightness-95; }

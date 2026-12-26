@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { LuMinus, LuPencil, LuPlus, LuTrash2 } from 'react-icons/lu';
 import { SUGGESTIES } from '../../data/suggesties';
 import { CATEGORIEEN, type Eenheid, type Locatie, type VoorraadItem } from '../../domain/types';
+import { getal } from '../../logic/boodschappen';
 import { opVervaldatum, versheid, vervalTekst } from '../../logic/datum';
 
 const LOCATIES: [Locatie, string][] = [['koelkast', 'Koelkast'], ['diepvries', 'Diepvries'], ['voorraadkast', 'Voorraadkast']];
@@ -23,7 +24,7 @@ export default function Koelkast({ items, nu, onWijzig }: { items: VoorraadItem[
   const zet = (deel: Partial<VoorraadItem>) => setForm(f => (f ? { ...f, ...deel } : f));
   const kiesNaam = (naam: string) => {
     const s = !form?.id && SUGGESTIES.find(x => x.naam === naam.trim().toLowerCase());
-    zet(s ? { naam, categorie: s.categorie, eenheid: s.eenheid, locatie: s.locatie } : { naam });
+    zet(s ? { naam, categorie: s.categorie, eenheid: s.eenheid } : { naam });
   };
   const bewaar = (e: FormEvent) => {
     e.preventDefault();
@@ -85,7 +86,7 @@ export default function Koelkast({ items, nu, onWijzig }: { items: VoorraadItem[
               </div>
               <div className="flex items-center gap-1">
                 <button className="knop knop-rustig !min-h-11 !px-3" aria-label={`Minder ${i.naam}`} onClick={() => pasAan(i, -1)}><LuMinus /></button>
-                <span className="min-w-16 text-center font-bold">{i.hoeveelheid} {i.eenheid}</span>
+                <span className="min-w-16 text-center font-bold">{getal(i.hoeveelheid)} {i.eenheid}</span>
                 <button className="knop knop-rustig !min-h-11 !px-3" aria-label={`Meer ${i.naam}`} onClick={() => pasAan(i, 1)}><LuPlus /></button>
               </div>
               <div className="ml-auto flex gap-1">

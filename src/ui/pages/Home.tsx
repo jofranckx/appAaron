@@ -41,7 +41,7 @@ export default function Home({ items, nu, profiel }: { items: VoorraadItem[]; nu
       <section className="kaart">
         <h2 className="text-lg font-black">In huis</h2>
         {items.length === 0 ? <p className="mt-2 text-black/60">Nog niets toegevoegd. Begin bij <a className="font-bold text-donker underline" href="#/koelkast">Mijn koelkast</a>.</p>
-          : <ul className="mt-3 flex flex-wrap gap-2">{items.map(i => <li key={i.id} className="rounded-full bg-licht px-3 py-1 text-sm font-bold text-donker">{i.naam}</li>)}</ul>}
+          : <ul className="mt-3 flex flex-wrap gap-2">{items.map(i => <li key={i.id} className="max-w-full rounded-full bg-licht px-3 py-1 text-sm font-bold wrap-anywhere text-donker">{i.naam}</li>)}</ul>}
       </section>
 
       {tips.length > 0 && <section><h2 className="mb-3 text-lg font-black">Aanbevolen voor jou</h2>

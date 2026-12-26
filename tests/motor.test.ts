@@ -30,3 +30,7 @@ test('vervallen producten tellen niet mee', () => {
   const oud = [...huis.slice(1), item('eieren', 6, 'stuk', '2026-12-24')];
   assert.equal(watKanIkKoken(RECEPTEN, oud, geen, nu).allesInHuis.length, 0);
 });
+test('op het lijstje komt alleen wat je tekort komt', () => {
+  const r = watKanIkKoken(RECEPTEN, [item('ei', 3), ...huis.slice(1)], geen, nu).bijna.find(x => x.recept.id === 'omelet')!;
+  assert.equal(r.ontbrekend[0]?.hoeveelheid, 1);
+});

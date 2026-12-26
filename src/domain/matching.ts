@@ -32,7 +32,7 @@ function analyseer(recept: Recept, voorraad: VoorraadItem[], profiel: Profiel, p
     const totaal = zelfde.reduce((som, v) => som + v.hoeveelheid * BASIS[v.eenheid][1], 0);
     if (totaal < benodigd.hoeveelheid * factor) {
       if (items.length > zelfde.length) nakijken.push(nodig.id);
-      else { ontbrekend.push(benodigd); continue; }
+      else { ontbrekend.push({ ...benodigd, hoeveelheid: (benodigd.hoeveelheid * factor - totaal) / factor }); continue; }
     }
     const bijnaOp = items.some(v => v.vervaldatum && dagenTot(v.vervaldatum, vandaag) <= BINNENKORT_DAGEN);
     restjesPunten += bijnaOp ? 3 : 1;
