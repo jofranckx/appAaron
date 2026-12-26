@@ -2,12 +2,15 @@ import { useEffect, useState } from 'react';
 import { LuHeart, LuHouse, LuRefrigerator, LuShieldCheck, LuShoppingBasket, LuUtensils } from 'react-icons/lu';
 import type { VoorraadItem } from '../domain/types';
 import { vandaag } from '../logic/datum';
-import { bewaarFavorieten, bewaarProfiel, bewaarVoorraad, laadFavorieten, laadProfiel, laadVoorraad } from '../storage/opslag';
+import { zoekIngredient } from '../domain/ingredienten';
+import { voegToe } from '../logic/boodschappen';
+import { bewaarBereid, bewaarBoodschappen, bewaarFavorieten, bewaarProfiel, bewaarVoorraad, laadBereid, laadBoodschappen, laadFavorieten, laadProfiel, laadVoorraad } from '../storage/opslag';
 import Home from './pages/Home';
 import Koelkast from './pages/Koelkast';
 import Recepten from './pages/Recepten';
 import Profiel from './pages/Profiel';
-import Binnenkort from './pages/Binnenkort';
+import Boodschappen from './pages/Boodschappen';
+import ReceptDetail from './pages/ReceptDetail';
 
 export const LOGO = '/images/logo.png';
 const PAGINAS = [
@@ -17,7 +20,7 @@ const PAGINAS = [
   { pad: 'boodschappen', label: 'Boodschappenlijst', kort: 'Lijstje', Icoon: LuShoppingBasket },
   { pad: 'favorieten', label: 'Favorieten', kort: 'Favorieten', Icoon: LuHeart },
 ];
-const huidigPad = () => (location.hash === '#/profiel' ? 'profiel' : PAGINAS.find(p => `#/${p.pad}` === location.hash)?.pad ?? 'home');
+const huidigPad = () => (location.hash.startsWith('#/recept/') ? location.hash.slice(2) : location.hash === '#/profiel' ? 'profiel' : PAGINAS.find(p => `#/${p.pad}` === location.hash)?.pad ?? 'home');
 
 export default function App() {
   const [pad, setPad] = useState(huidigPad);
@@ -26,6 +29,8 @@ export default function App() {
   const [favorieten, setFavorieten] = useState<string[]>(() => laadFavorieten());
   const [opgeslagen, setOpgeslagen] = useState(() => laadProfiel());
   const profiel = opgeslagen.profiel;
+  const [boodschappen, setBoodschappen] = useState(() => laadBoodschappen());
+  const [bereid, setBereid] = useState(() => laadBereid());
   const nu = vandaag();
 
   useEffect(() => {
@@ -44,6 +49,9 @@ export default function App() {
   const wijzigProfiel = (p: typeof profiel) => { setOpgeslagen({ profiel: p, fout: false }); setOpslagFout(!bewaarProfiel(p)); };
   // Onleesbare instellingen: geen recepten tonen tot ze opnieuw zijn ingesteld.
   const geblokkeerd = opgeslagen.fout && pad !== 'profiel' && pad !== 'koelkast';
+
+  const wijzigBoodschappen = (l: typeof boodschappen) => { setBoodschappen(l); setOpslagFout(!bewaarBoodschappen(l)); };
+  const markeerBereid = (recept: string) => { const l = [...bereid, { recept, datum: nu }]; setBereid(l); setOpslagFout(!bewaarBereid(l)); };
 
   const nav = (mobiel: boolean) => PAGINAS.map(({ pad: p, label, kort, Icoon }) => (
     <a key={p} href={`#/${p}`} aria-current={pad === p ? 'page' : undefined}
@@ -75,7 +83,10 @@ export default function App() {
         {pad === 'home' && <Home items={items} nu={nu} profiel={profiel} />}
         {pad === 'koelkast' && <Koelkast items={items} nu={nu} onWijzig={wijzig} />}
         {pad === 'recepten' && <Recepten profiel={profiel} key="recepten" items={items} nu={nu} favorieten={favorieten} onFavoriet={wisselFavoriet} />}
-        {pad === 'boodschappen' && <Binnenkort titel="Boodschappenlijst" />}
+        {pad === 'boodschappen' && <Boodschappen lijst={boodschappen} onWijzig={wijzigBoodschappen} />}
+        {pad.startsWith('recept/') && <ReceptDetail key={pad} id={pad.slice(7)} items={items} nu={nu} profiel={profiel} favorieten={favorieten} bereid={bereid}
+          onFavoriet={wisselFavoriet} onBereid={markeerBereid}
+          onBoodschappen={(ontbrekend, recept) => wijzigBoodschappen(ontbrekend.reduce((l, o) => voegToe(l, zoekIngredient(o.id)?.naam ?? o.id, o.hoeveelheid, o.eenheid, recept), boodschappen))} />}
         {pad === 'favorieten' && <Recepten profiel={profiel} key="favorieten" items={items} nu={nu} favorieten={favorieten} onFavoriet={wisselFavoriet} alleenFavorieten />}
         {pad === 'profiel' && <Profiel profiel={profiel} onWijzig={wijzigProfiel} />}
         </>}

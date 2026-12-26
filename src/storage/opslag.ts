@@ -1,4 +1,5 @@
 /** Enige plek die met opslag praat, zodat later een online database kan worden ingeplugd. */
+import type { Boodschap } from '../logic/boodschappen';
 import { ALLERGENEN, type Profiel, type VoorraadItem } from '../domain/types';
 
 const SLEUTEL = 'frigochef.voorraad.v1';
@@ -61,3 +62,27 @@ export function bewaarProfiel(profiel: Profiel, store?: Store): boolean {
   try { (store ?? localStorage).setItem(PROFIEL, JSON.stringify(profiel)); return true; }
   catch { return false; }
 }
+
+function laadLijst<T>(sleutel: string, geldigItem: (x: any) => boolean, store?: Store): T[] {
+  try {
+    const s = store ?? localStorage;
+    const tekst = s.getItem(sleutel);
+    if (!tekst) return [];
+    try {
+      const data = JSON.parse(tekst);
+      if (Array.isArray(data) && data.every(x => !!x && geldigItem(x))) return data;
+    } catch { /* hieronder bewaren */ }
+    s.setItem(sleutel + '.reservekopie', tekst);
+    return [];
+  } catch { return []; }
+}
+function bewaar(sleutel: string, data: unknown, store?: Store): boolean {
+  try { (store ?? localStorage).setItem(sleutel, JSON.stringify(data)); return true; }
+  catch { return false; }
+}
+
+export interface Bereid { recept: string; datum: string }
+export const laadBoodschappen = (store?: Store) => laadLijst<Boodschap>('frigochef.boodschappen.v1', x => typeof x.naam === 'string' && typeof x.bronnen === 'object' && !!x.bronnen, store);
+export const bewaarBoodschappen = (l: Boodschap[], store?: Store) => bewaar('frigochef.boodschappen.v1', l, store);
+export const laadBereid = (store?: Store) => laadLijst<Bereid>('frigochef.bereid.v1', x => typeof x.recept === 'string' && typeof x.datum === 'string', store);
+export const bewaarBereid = (l: Bereid[], store?: Store) => bewaar('frigochef.bereid.v1', l, store);
